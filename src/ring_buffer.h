@@ -22,7 +22,6 @@ typedef struct so_ring_buffer_t {
 	pthread_cond_t not_empty;
 	pthread_cond_t not_full;
 	int stop;
-
 } so_ring_buffer_t;
 
 int     ring_buffer_init(so_ring_buffer_t *rb, size_t cap);

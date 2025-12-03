@@ -3,12 +3,13 @@
 #include <pthread.h>
 #include <fcntl.h>
 #include <unistd.h>
+#include <stdlib.h>
 
 #include "consumer.h"
 #include "ring_buffer.h"
 #include "packet.h"
 #include "utils.h"
-#include <stdlib.h>
+
 
 void consumer_thread(so_consumer_ctx_t *ctx)
 {
@@ -27,12 +28,11 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 
 		len = ring_buffer_dequeue(context->producer_rb, buffer, PKT_SZ);
 
-		if (len > 0) {
+		if (len > 0)
 			id_order = context->dequeue_order_id++;
-		}
 
 		pthread_mutex_unlock(&context->id_mutex);
- 
+
 		if (len <= 0)
 			break;
 
@@ -42,9 +42,8 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 
 		pthread_mutex_lock(&context->write_mutex);
 
-		while (id_order != context->next_write_order_id) {
+		while (id_order != context->next_write_order_id)
 			pthread_cond_wait(&context->write_cond, &context->write_mutex);
-		}
 
 		dprintf(context->out_file, "%s %016lx %lu\n", RES_TO_STR(action), hash, pkt->hdr.timestamp);
 
@@ -65,16 +64,14 @@ int create_consumers(pthread_t *tids,
 	(void) out_filename;
 
 	int file = open(out_filename, O_WRONLY | O_CREAT | O_TRUNC, 0666);
-	if (file < 0) {
-		perror("File fail");
+
+	if (file < 0)
 		return -1;
-	}
 
 	so_consumer_ctx_t *ctx_arr = malloc(sizeof(so_consumer_ctx_t));
 
 	if (!ctx_arr) {
-		perror("Malloc fail");
-		close (file);
+		close(file);
 		return -1;
 	}
 
@@ -85,17 +82,17 @@ int create_consumers(pthread_t *tids,
 	ctx_arr->next_write_order_id = 0;
 	ctx_arr->producer_rb = rb;
 	ctx_arr->out_file = file;
-	
+
 	for (int i = 0; i < num_consumers; i++) {
 		/*
 		 * TODO: Launch consumer threads
 		 **/
 		int rc = pthread_create(&tids[i], NULL, (void *)consumer_thread, ctx_arr);
+
 		if (rc != 0) {
-			perror("pthread_create fail");
 			close(file);
 			free(ctx_arr);
-			return -1;	
+			return -1;
 		}
 	}
 

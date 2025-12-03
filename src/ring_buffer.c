@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
-#include "ring_buffer.h"
 #include <stdlib.h>
+#include "ring_buffer.h"
 
 int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 {
@@ -36,9 +36,8 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 
 	pthread_mutex_lock(&ring->mutex);
 
-	while (ring->len == ring->cap && !ring->stop) {
+	while (ring->len == ring->cap && !ring->stop)
 		pthread_cond_wait(&ring->not_full, &ring->mutex);
-	}
 
 	if (ring->stop) {
 		pthread_mutex_unlock(&ring->mutex);
@@ -65,9 +64,8 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 
 	pthread_mutex_lock(&ring->mutex);
 
-	while (ring->len < size && !ring->stop) {
+	while (ring->len < size && !ring->stop)
 		pthread_cond_wait(&ring->not_empty, &ring->mutex);
-	}
 
 	if (ring->stop && ring->len < size) {
 		pthread_mutex_unlock(&ring->mutex);
