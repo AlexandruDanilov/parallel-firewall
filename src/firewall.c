@@ -70,6 +70,11 @@ int main(int argc, char **argv)
 
 	/* TODO: wait for child threads to finish execution*/
 	(void) threads;
+	for (int i = 0; i < threads; i++) {
+		pthread_join(thread_ids[i], NULL);
+	}
+
+	ring_buffer_destroy(&ring_buffer);
 
 	free(thread_ids);
 
